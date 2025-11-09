@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cricket Scoreboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="scoreboard">
+        <div class="header">
+            <div class="brand">
+                <img class="prg-crest" src="prg-crest.png" alt="Paul Roos Gymnasium Crest">
+                <h1 id="title">Paul Roos Gymnasium</h1>
+                <img class="prg-crest" src="prg-crest.png" alt="Paul Roos Gymnasium Crest">
+            </div>
+            <div id="chase-status" class="chase-status hidden"></div>
+        </div>
+        <div class="main-display">
+            <!-- Row 1: Runs / Wickets / CRR -->
+            <div class="total-score">
+                <div id="total-label" class="label">HOST</div>
+                <div id="total-score" class="score-display">0</div>
+            </div>
+            <div class="wickets">
+                <div class="label">WKTS</div>
+                <div id="wickets-total" class="score-display">0</div>
+            </div>
+            <div class="crr">
+                <div class="label">CRR</div>
+                <div id="crr-score" class="score-display">0.0</div>
+            </div>
+            <!-- Row 2: Partnership / Last WKT / Last Man -->
+            <div class="partnership">
+                <div class="label">PARTNERSHIP</div>
+                <div id="partnership-score" class="score-display">0</div>
+            </div>
+            <div class="last-wkt">
+                <div class="label">LAST WKT</div>
+                <div id="last-wkt-score" class="score-display">0</div>
+            </div>
+            <div class="last-man">
+                <div class="label">LAST MAN</div>
+                <div id="last-man-score" class="score-display">0</div>
+            </div>
+            <!-- Row 3: First Innings / Overs / RRR -->
+            <div class="first-inns">
+                <div class="label">1st INNS</div>
+                <div id="first-inns-score" class="score-display">0</div>
+            </div>
+            <div class="overs">
+                <div class="label">OVERS</div>
+                <div id="overs-total" class="score-display">0.0</div>
+            </div>
+            <div class="rrr">
+                <div class="label">RRR</div>
+                <div id="rrr-score" class="score-display">0.0</div>
+            </div>
+            
+        </div>
+        
+        <!-- Compact summary strip: table-style for Batters and Bowlers -->
+        <div id="figures-strip" class="figures-strip">
+            <!-- Batters section -->
+            <div class="figures-header fig-table-6">
+                <div class="fig-col">Batters</div>
+                <div class="fig-col">R</div>
+                <div class="fig-col">B</div>
+                <div class="fig-col">4s</div>
+                <div class="fig-col">6s</div>
+                <div class="fig-col">SR</div>
+            </div>
+            <div class="figures-row fig-table-6">
+                <div id="fig-bat-a-name" class="fig-col">Batsman A</div>
+                <div id="fig-bat-a-runs" class="fig-col">0</div>
+                <div id="fig-bat-a-balls" class="fig-col">0</div>
+                <div id="fig-bat-a-fours" class="fig-col">0</div>
+                <div id="fig-bat-a-sixes" class="fig-col">0</div>
+                <div id="fig-bat-a-sr" class="fig-col">0.00</div>
+            </div>
+            <div class="figures-row fig-table-6">
+                <div id="fig-bat-b-name" class="fig-col">Batsman B</div>
+                <div id="fig-bat-b-runs" class="fig-col">0</div>
+                <div id="fig-bat-b-balls" class="fig-col">0</div>
+                <div id="fig-bat-b-fours" class="fig-col">0</div>
+                <div id="fig-bat-b-sixes" class="fig-col">0</div>
+                <div id="fig-bat-b-sr" class="fig-col">0.00</div>
+            </div>
+            <!-- Bowlers section -->
+            <div class="figures-header fig-table-6">
+                <div class="fig-col">Bowlers</div>
+                <div class="fig-col">O</div>
+                <div class="fig-col">M</div>
+                <div class="fig-col">R</div>
+                <div class="fig-col">W</div>
+                <div class="fig-col">Econ</div>
+            </div>
+            <div class="figures-row fig-table-6">
+                <div id="fig-bowler-1-name" class="fig-col">Bowler 1</div>
+                <div id="fig-bowler-1-overs" class="fig-col">0.0</div>
+                <div id="fig-bowler-1-maidens" class="fig-col">0</div>
+                <div id="fig-bowler-1-runs" class="fig-col">0</div>
+                <div id="fig-bowler-1-wickets" class="fig-col">0</div>
+                <div id="fig-bowler-1-econ" class="fig-col">0.00</div>
+            </div>
+            <div class="figures-row fig-table-6">
+                <div id="fig-bowler-2-name" class="fig-col">Bowler 2</div>
+                <div id="fig-bowler-2-overs" class="fig-col">0.0</div>
+                <div id="fig-bowler-2-maidens" class="fig-col">0</div>
+                <div id="fig-bowler-2-runs" class="fig-col">0</div>
+                <div id="fig-bowler-2-wickets" class="fig-col">0</div>
+                <div id="fig-bowler-2-econ" class="fig-col">0.00</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Names overlay for large display of batsmen names -->
+    <div id="names-overlay" class="overlay hidden">
+        <div class="overlay-content">
+            <div id="overlay-batsman-a" class="overlay-line">Batsman A</div>
+            <div id="overlay-batsman-b" class="overlay-line">Batsman B</div>
+        </div>
+    </div>
+
+    <!-- Innings break overlay -->
+    <div id="innings-break-overlay" class="overlay hidden">
+        <div class="overlay-content">
+            <h2 class="overlay-title">Innings Break</h2>
+            <div class="overlay-line" id="break-summary-line">Team summary here</div>
+            <div class="overlay-sub" id="break-target-line">Target: 0</div>
+            <div class="overlay-actions">
+                <button id="start-second-innings-btn">Start Second Innings</button>
+                <button id="end-match-btn">End Match</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Match summary overlay -->
+    <div id="match-summary-overlay" class="overlay hidden">
+        <div class="overlay-content">
+            <h2 class="overlay-title">Match Summary</h2>
+            <div class="overlay-line" id="match-result-line">Result text</div>
+            <div class="overlay-sub" id="match-detail-line">Details</div>
+            <!-- Per-innings summary -->
+            <div class="overlay-sub" id="sum-first-title">First Innings:</div>
+            <div class="overlay-sub" id="sum-first-line"></div>
+            <div class="overlay-sub" id="sum-first-top-batter"></div>
+            <div class="overlay-sub" id="sum-first-best-bowler"></div>
+            <div class="overlay-sub" id="sum-second-title">Second Innings:</div>
+            <div class="overlay-sub" id="sum-second-line"></div>
+            <div class="overlay-sub" id="sum-second-top-batter"></div>
+            <div class="overlay-sub" id="sum-second-best-bowler"></div>
+            <div class="overlay-actions">
+                <button id="resume-match-btn">Resume Match</button>
+                <button id="close-match-summary-btn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Wicket detail overlay -->
+    <div id="wicket-overlay" class="overlay hidden">
+        <div class="overlay-content">
+            <h2 class="overlay-title">Wicket</h2>
+            <div class="overlay-line" id="wicket-player-line">Batter out</div>
+            <div class="overlay-sub" id="wicket-how-line">How out</div>
+            <div class="overlay-sub" id="wicket-bowler-line">Bowler</div>
+            <div class="overlay-sub" id="wicket-score-line">Score at fall</div>
+            <div class="overlay-actions">
+                <button id="close-wicket-overlay-btn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="controls">
+        <button onclick="toggleFullscreen()">Toggle Fullscreen</button>
+        <button onclick="toggleSettings()">Settings</button>
+    </div>
+
+    <div id="settings-panel" class="hidden">
+        <h2>Settings</h2>
+        <div class="form-group">
+            <label for="bg-color">Background Color:</label>
+            <input type="color" id="bg-color" value="#000080">
+        </div>
+        <div class="form-group">
+            <label for="text-color">Text Color:</label>
+            <input type="color" id="text-color" value="#FFFFFF">
+        </div>
+        <div class="form-group">
+            <label for="font-size">Font Size (px):</label>
+            <input type="number" id="font-size" value="24" min="10" max="100">
+        </div>
+        <button onclick="updateColors()">Apply Colors</button>
+        <button onclick="updateFontSize()">Apply Font Size</button>
+    </div>
+
+    <script src="script.js"></script>
+
+    <!-- Milestone toast -->
+    <div id="milestone-toast" class="milestone-toast hidden">Milestone</div>
+</body>
+</html>

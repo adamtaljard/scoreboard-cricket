@@ -1,0 +1,390 @@
+@font-face {
+    font-family: 'Digital-7';
+    src: url('digital-7.ttf') format('truetype');
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Arial Black', 'Helvetica Neue', Arial, sans-serif;
+    background-color: #000;
+    color: white;
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#scoreboard {
+    width: 95%;
+    max-width: 1200px;
+    background-color: #0d0d0d;
+    border: 10px solid #333;
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+#title {
+    font-size: 3em;
+    font-weight: bold;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 5px;
+    margin: 0;
+}
+
+.chase-status {
+    margin-top: 8px;
+    font-size: 1.6em;
+    font-weight: 800;
+    color: #ffea00;
+}
+
+/* PRG crest and brand styling on scoreboard header */
+.header .brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 6px;
+}
+
+.prg-crest {
+    height: 56px;
+    width: auto;
+    filter: drop-shadow(0 0 4px rgba(0,0,0,0.6));
+}
+
+/* Milestone toast styles */
+.milestone-toast {
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 8%;
+    background: rgba(0, 0, 0, 0.8);
+    color: #fff;
+    border: 3px solid #ff9900;
+    border-radius: 10px;
+    padding: 12px 20px;
+    font-size: 2.2em;
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    box-shadow: 0 0 20px rgba(255, 153, 0, 0.5);
+    z-index: 10000;
+}
+.milestone-toast.show {
+    animation: popScale 500ms ease-out, fadeHold 3000ms ease-in-out;
+}
+.milestone-toast.four { border-color: #4caf50; box-shadow: 0 0 20px rgba(76, 175, 80, 0.5); }
+.milestone-toast.six { border-color: #00bcd4; box-shadow: 0 0 20px rgba(0, 188, 212, 0.5); }
+.milestone-toast.wicket { border-color: #f44336; box-shadow: 0 0 20px rgba(244, 67, 54, 0.5); }
+.milestone-toast.fifty, .milestone-toast.hundred { border-color: #ffd600; box-shadow: 0 0 25px rgba(255, 214, 0, 0.7); }
+.milestone-toast.maiden { border-color: #9c27b0; box-shadow: 0 0 20px rgba(156, 39, 176, 0.5); }
+.milestone-toast.endover { border-color: #ff9900; }
+
+@keyframes popScale {
+    0% { transform: translateX(-50%) scale(0.85); opacity: 0; }
+    40% { transform: translateX(-50%) scale(1.08); opacity: 1; }
+    100% { transform: translateX(-50%) scale(1); opacity: 1; }
+}
+@keyframes fadeHold {
+    0% { opacity: 1; }
+    85% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+.main-display {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    text-align: center;
+}
+
+.label {
+    font-size: 1.5em;
+    color: #fff; /* brighter for sunlight visibility */
+    margin-bottom: 5px;
+    text-shadow: 0 0 6px rgba(0,0,0,0.7);
+}
+
+.player-name {
+    font-size: 1.2em;
+    color: #cfcfcf;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* Show bowler box and its stats */
+.bowler-box { display: block; }
+.bowler-box .player-name { margin-top: 4px; }
+.bowler-box .player-name#bowler-figures { font-weight: 700; }
+.bowler-box .player-name#bowler-overs,
+.bowler-box .player-name#bowler-maidens,
+.bowler-box .player-name#bowler-economy,
+.bowler-box .player-name#bowler-dots,
+.bowler-box .player-name#bowler-boundaries { font-size: 1em; color: #ddd; }
+
+.score-display {
+    font-family: 'Digital-7', sans-serif;
+    font-size: 6em;
+    color: #ffea00; /* high-visibility yellow */
+    background-color: #000;
+    padding: 10px;
+    border-radius: 10px;
+    border: 4px solid #666; /* stronger edge contrast */
+    line-height: 1;
+    text-shadow: 0 0 10px rgba(255, 234, 0, 0.8);
+    box-shadow: 0 0 18px rgba(255, 234, 0, 0.3);
+}
+
+#controls {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 1000;
+    display: flex;
+    gap: 10px;
+}
+
+#controls button {
+    background: rgba(0, 0, 0, 0.7);
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+/* Names overlay styling */
+#innings-break-overlay,
+#match-summary-overlay {}
+.overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+}
+
+/* Generic hidden utility for overlays and panels */
+.hidden { display: none; }
+#names-overlay.overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+}
+
+#names-overlay.hidden { display: none; }
+
+.overlay-content { text-align: center; }
+
+.overlay-line {
+    font-size: 8vw;
+    font-weight: 700;
+    margin: 1vw 0;
+}
+
+.overlay-title {
+    font-size: 5vw;
+    font-weight: 800;
+    margin-bottom: 1vw;
+}
+
+.overlay-sub {
+    font-size: 2.5vw;
+    margin: 0.5vw 0 1.5vw;
+}
+
+/* Per-innings summary emphasis */
+#sum-first-title,
+#sum-second-title {
+    font-weight: 700;
+    margin-top: 1.0vw;
+}
+
+#sum-first-line,
+#sum-second-line,
+#sum-first-top-batter,
+#sum-second-top-batter,
+#sum-first-best-bowler,
+#sum-second-best-bowler {
+    font-weight: 600;
+    margin: 0.35vw 0 1.2vw;
+}
+
+.overlay-actions button {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    border: 2px solid #888;
+    padding: 10px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 18px;
+    margin: 0 8px;
+}
+
+#settings-panel {
+    position: absolute;
+    top: 60px;
+    right: 10px;
+    background: rgba(0, 0, 0, 0.9);
+    padding: 20px;
+    border-radius: 10px;
+    z-index: 1001;
+    color: white;
+}
+
+#settings-panel.hidden {
+    display: none;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 5px;
+}
+
+/* Responsive design */
+@media (max-width: 900px) {
+    #title {
+        font-size: 2em;
+    }
+    .label {
+        font-size: 1.2em;
+    }
+    .score-display {
+        font-size: 4em;
+    }
+}
+
+@media (max-width: 600px) {
+    #scoreboard {
+        padding: 10px;
+    }
+    .main-display {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    #title {
+        font-size: 1.5em;
+    }
+    .label {
+        font-size: 1em;
+    }
+    .score-display {
+        font-size: 3em;
+    }
+}
+.bowling-card {
+    margin-top: 10px;
+    background: #0d0d0d;
+    border: 2px solid #333;
+    border-radius: 8px;
+    padding: 10px;
+}
+.batting-card {
+    margin-top: 10px;
+    background: #0d0d0d;
+    border: 2px solid #333;
+    border-radius: 8px;
+    padding: 10px;
+}
+.figures-strip {
+    margin-top: 10px;
+    background: #0d0d0d;
+    border: 2px solid #333;
+    border-radius: 8px;
+    padding: 8px 10px;
+}
+.figures-header, .figures-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+}
+.figures-header {
+    font-weight: 700;
+    font-size: 0.9em;
+    color: #bbb;
+    margin-bottom: 4px;
+}
+.figures-row {
+    font-size: 1.6em;
+    font-weight: 800;
+    color: #fff;
+}
+.figures-strip .fig-col {
+    text-align: center;
+}
+/* 6-column table layout: Name + 5 stat columns */
+.fig-table-6 {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr;
+    gap: 8px;
+}
+/* Removed figures strip and restore main UI visibility */
+.bowling-card .card-title {
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+.batting-card .card-title {
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+.bowling-card .bowler-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.95em;
+    color: #ddd;
+    padding: 4px 0;
+    border-bottom: 1px dashed #222;
+}
+.bowling-card .bowler-row:last-child { border-bottom: none; }
+.batting-card .batsman-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 1.05em;
+    color: #ddd;
+    padding: 4px 0;
+    border-bottom: 1px dashed #222;
+}
+.batting-card .batsman-row:last-child { border-bottom: none; }
+
+/* Consolidate bowler stats into one line: hide individual fields */
+#bowler-overs,
+#bowler-maidens,
+#bowler-economy,
+#bowler-dots,
+#bowler-boundaries {
+    display: none;
+}
+
+#bowler-figures {
+    font-weight: 700;
+}

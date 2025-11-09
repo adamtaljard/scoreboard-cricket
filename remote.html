@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRG Cricket Scoreboard Remote</title>
+    <link rel="stylesheet" href="remote.css">
+</head>
+<body>
+    <div class="container">
+        <header class="prg-header">
+            <div class="brand">
+                <h1>PRG Cricket Scoreboard Remote</h1>
+            </div>
+            <span id="conn-status" class="chip muted" style="margin-left:8px;">Disconnected</span>
+        </header>
+        <main>
+            <div class="setup-card">
+                <h2>Match Setup</h2>
+                <div class="setup-grid">
+                    <div class="setup-field">
+                        <label for="host-team">Host Team</label>
+                        <input id="host-team" type="text" placeholder="Enter host team" />
+                    </div>
+                    <div class="setup-field">
+                        <label for="visitor-team">Visitor Team</label>
+                        <input id="visitor-team" type="text" placeholder="Enter visitor team" />
+                    </div>
+                    <div class="setup-field">
+                        <label>Toss won by?</label>
+                        <div class="radio-row">
+                            <label><input type="radio" name="toss-won" value="host" checked> Host Team</label>
+                            <label><input type="radio" name="toss-won" value="visitor"> Visitor Team</label>
+                        </div>
+                    </div>
+                    <div class="setup-field">
+                        <label>Opted to?</label>
+                        <div class="radio-row">
+                            <label><input type="radio" name="opted-to" value="bat" checked> Bat</label>
+                            <label><input type="radio" name="opted-to" value="bowl"> Bowl</label>
+                        </div>
+                    </div>
+                    <div class="setup-field">
+                        <label for="overs-input">Overs?</label>
+                        <input id="overs-input" type="number" min="1" step="1" placeholder="20" />
+                    </div>
+                    <div class="setup-field">
+                        <label for="innings-per-side">Innings per team</label>
+                        <select id="innings-per-side">
+                            <option value="1" selected>1</option>
+                            <option value="2">2</option>
+                        </select>
+                    </div>
+                <div class="setup-actions">
+                    <button id="advanced-settings" class="success">Advanced settings</button>
+                    <button id="start-match" class="success">Start match</button>
+                </div>
+            </div>
+        </div>
+        <!-- Advanced Settings Modal -->
+        <div id="advanced-modal" class="modal hidden" aria-hidden="true" role="dialog" aria-labelledby="advanced-modal-title">
+            <div class="modal-content">
+                <h3 id="advanced-modal-title">Advanced Settings</h3>
+                <div class="modal-grid">
+                    <label for="adv-max-overs">Max overs</label>
+                    <input id="adv-max-overs" type="number" min="1" step="1" placeholder="20" />
+
+                    <label for="adv-max-wickets">Max wickets</label>
+                    <input id="adv-max-wickets" type="number" min="1" step="1" placeholder="10" />
+
+                    <label for="adv-team1">Team 1 name</label>
+                    <input id="adv-team1" type="text" placeholder="Team 1" />
+
+                    <label for="adv-team2">Team 2 name</label>
+                    <input id="adv-team2" type="text" placeholder="Team 2" />
+                </div>
+                <div class="modal-actions">
+                    <button id="adv-cancel" class="secondary">Close</button>
+                    <button id="adv-save" class="success">Save</button>
+                </div>
+            </div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-row">
+                <div class="summary-title">Summary</div>
+                <div class="summary-values">
+                    <span id="summary-total">0</span>
+                        -
+                        <span id="summary-wkts">0</span>
+                        (
+                        <span id="summary-overs">0.0</span>
+                        )
+                        CRR
+                        <span id="summary-crr">0.00</span>
+                    </div>
+                </div>
+                <div class="over-row">
+                    <span class="over-label">This over:</span>
+                    <div id="over-chips" class="over-chips"></div>
+                </div>
+            </div>
+            <div class="players-card">
+                <div class="players-header">
+                    <h2>Players</h2>
+                    <span id="strike-status" class="chip muted" style="margin-left:8px;">Strike: —</span>
+                </div>
+                <!-- Toast notification -->
+                <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+                <div class="players-actions">
+                    <button id="swap-strike-btn" class="success">Swap Strike</button>
+                    <button id="select-batsman-btn" class="success">Select Batsman</button>
+                    <button id="manage-roster-btn" class="success">Manage Roster</button>
+                    <button id="set-bowler-btn" class="success">Set Bowler</button>
+                </div>
+                <div class="batting-table" aria-label="Batting summary">
+                    <div class="bat-row" id="bat-row-a">
+                        <div class="bat-name" id="bat-a-name-display">Batsman A</div>
+                        <div class="bat-stats"><span id="bat-a-runs">0</span> (<span id="bat-a-balls">0</span>)</div>
+                    </div>
+                    <div class="bat-row" id="bat-row-b">
+                        <div class="bat-name" id="bat-b-name-display">Batsman B</div>
+                        <div class="bat-stats"><span id="bat-b-runs">0</span> (<span id="bat-b-balls">0</span>)</div>
+                    </div>
+                </div>
+            </div>
+            <!-- New Batter Modal: opens after a wicket to set incoming batter -->
+            <div id="new-batter-modal" class="modal hidden" aria-hidden="true" role="dialog" aria-labelledby="new-batter-modal-title">
+                <div class="modal-content">
+                    <h3 id="new-batter-modal-title">New Batter</h3>
+                    <p class="muted" style="margin-top:-6px;">Select who went out and enter the new batter’s name.</p>
+                    <div class="radio-row" style="margin:8px 0 12px;">
+                        <label><input type="radio" name="out-batter" value="A"> Batsman A</label>
+                        <label><input type="radio" name="out-batter" value="B"> Batsman B</label>
+                    </div>
+                    <label for="nb-roster-select">Choose from roster</label>
+                    <select id="nb-roster-select"></select>
+                    <div class="muted" style="margin:6px 0 8px;">Or type a custom name</div>
+                    <label for="new-batter-name">New batter name</label>
+                    <input id="new-batter-name" type="text" placeholder="Enter name" />
+                    <div class="modal-actions">
+                        <button id="new-batter-cancel" class="secondary">Cancel</button>
+                        <button id="new-batter-save" class="success">Save</button>
+                    </div>
+                </div>
+            </div>
+            <!-- Select Batsman Modal -->
+            <div id="select-batsman-modal" class="modal hidden" aria-hidden="true" role="dialog" aria-labelledby="select-batsman-modal-title">
+                <div class="modal-content">
+                    <h3 id="select-batsman-modal-title">Select Batsman</h3>
+                    <div class="radio-row" style="margin:8px 0 12px;">
+                        <label><input type="radio" name="assign-batter" value="A" checked> Assign to Batsman A</label>
+                        <label><input type="radio" name="assign-batter" value="B"> Assign to Batsman B</label>
+                    </div>
+                    <label for="select-batsman-roster">Choose from roster</label>
+                    <select id="select-batsman-roster"></select>
+                    <div class="muted" style="margin:6px 0 8px;">Or type a custom name</div>
+                    <label for="select-batsman-name">Name</label>
+                    <input id="select-batsman-name" type="text" placeholder="Enter name" />
+                    <div class="modal-actions">
+                        <button id="select-batsman-cancel" class="secondary">Cancel</button>
+                        <button id="select-batsman-save" class="success">Save</button>
+                    </div>
+                </div>
+            </div>
+            <!-- Select Bowler Modal -->
+            <div id="select-bowler-modal" class="modal hidden" aria-hidden="true" role="dialog" aria-labelledby="select-bowler-modal-title">
+                <div class="modal-content">
+                    <h3 id="select-bowler-modal-title">Select Bowler</h3>
+                    <label for="select-bowler-roster">Choose from roster</label>
+                    <select id="select-bowler-roster"></select>
+                    <div class="muted" style="margin:6px 0 8px;">Or type a custom name</div>
+                    <label for="select-bowler-name">Name</label>
+                    <input id="select-bowler-name" type="text" placeholder="Enter name" />
+                    <div class="muted" style="margin:8px 0 0;">Note: cannot choose the current bowler for consecutive overs.</div>
+                    <div class="muted" style="margin:4px 0 0;">Use “Change Bowler (Mid-Over)” for injuries, and “Correct Bowler (This Over)” if you selected the wrong bowler. </div>
+                    <div class="modal-actions" style="margin-top:12px;">
+                        <button id="select-bowler-cancel" class="secondary">Cancel</button>
+                        <button id="select-bowler-save" class="success">Save</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Retire Batter Modal -->
+            <div id="retire-batter-modal" class="modal hidden" aria-hidden="true" role="dialog" aria-labelledby="retire-batter-modal-title">
+                <div class="modal-content">
+                    <h3 id="retire-batter-modal-title">Retire Batter</h3>
+                    <div class="radio-row" style="margin:8px 0 12px;">
+                        <label><input type="radio" name="retire-batter-which" value="A" checked> Batsman A</label>
+                        <label><input type="radio" name="retire-batter-which" value="B"> Batsman B</label>
+                    </div>
+                    <div class="radio-row" style="margin:8px 0 12px;">
+                        <label><input type="radio" name="retire-reason" value="injured" checked> Retired injured (not out)</label>
+                        <label><input type="radio" name="retire-reason" value="out"> Retired out</label>
+                    </div>
+                    <div class="modal-actions">
+                        <button id="retire-batter-cancel" class="secondary">Cancel</button>
+                        <button id="retire-batter-save" class="success">Retire</button>
+                    </div>
+                </div>
+            </div>
+            <!-- Manage Roster Modal -->
+            <div id="manage-roster-modal" class="modal hidden" aria-hidden="true" role="dialog" aria-labelledby="manage-roster-modal-title">
+                <div class="modal-content">
+                    <h3 id="manage-roster-modal-title">Manage Batting Roster</h3>
+                    <div class="radio-row" style="margin:4px 0 12px;">
+                        <label><input type="radio" id="mr-side-host" name="mr-side" value="host"> Host team</label>
+                        <label><input type="radio" id="mr-side-visitor" name="mr-side" value="visitor"> Visitor team</label>
+                    </div>
+                    <div class="modal-grid" id="manage-roster-grid">
+                        <!-- Filled dynamically with 11 inputs Bat 1..Bat 11 -->
+                    </div>
+                    <div class="modal-actions">
+                        <button id="manage-roster-cancel" class="secondary">Close</button>
+                        <button id="manage-roster-save" class="success">Save</button>
+                    </div>
+                </div>
+            </div>
+            <div class="grid-container">
+                <div class="grid-item game-controls">
+                    <h2>GAME</h2>
+                    <button id="start-game">START GAME</button>
+                    <button id="end-game">END GAME</button>
+                </div>
+                <div class="grid-item display-controls">
+                    <h2>DISPLAYS</h2>
+                    <button id="toggle-scoreboards">Toggle Scoreboards</button>
+                    <button id="outs-display">OUTS DISPLAY</button>
+                    <button id="free-hit-display">FREE HIT DISPLAY</button>
+                    <button id="names-display">NAMES DISPLAY</button>
+                </div>
+                <!-- Moved Ball Entry panel above INNINGS and TOOLS -->
+                <div class="grid-item pending-ball-deliveries">
+                    <h2>BALL ENTRY</h2>
+                    <div class="runs-pad">
+                        <button id="runs-set-0" class="pad accent">0</button>
+                        <button id="runs-set-1" class="pad accent">1</button>
+                        <button id="runs-set-2" class="pad accent">2</button>
+                        <button id="runs-set-3" class="pad accent">3</button>
+                        <button id="runs-set-4" class="pad accent">4</button>
+                        <button id="runs-set-5" class="pad accent">5</button>
+                        <button id="runs-set-6" class="pad accent">6</button>
+                    </div>
+                    <div class="extras-toggle">
+                        <label><input type="checkbox" id="extra-wide"> Wide</label>
+                        <label><input type="checkbox" id="extra-no-ball"> No Ball</label>
+                        <label><input type="checkbox" id="extra-byes"> Byes</label>
+                        <label><input type="checkbox" id="extra-leg-byes"> Leg Byes</label>
+                        <label><input type="checkbox" id="extra-wicket"> Wicket</label>
+                    </div>
+                    <div class="wicket-row">
+                        <label for="wicket-type">Wicket</label>
+                        <select id="wicket-type">
+                            <option value="none">None</option>
+                            <option value="bowled">Bowled</option>
+                            <option value="caught">Caught</option>
+                            <option value="lbw">LBW</option>
+                            <option value="runout">Run Out</option>
+                            <option value="stumped">Stumped</option>
+                            <option value="hitwicket">Hit Wicket</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="action-bar">
+                        <button id="undo-previous-ball" class="success">UNDO</button>
+                        <button id="end-over" class="success">END OVER</button>
+                    </div>
+                </div>
+                <div class="grid-item innings-controls">
+                    <h2>INNINGS</h2>
+                    <div class="button-group">
+                        <button id="innings-minus">-1 INNINGS</button>
+                        <button id="innings-plus">+1 INNINGS</button>
+                    </div>
+                    <button id="switch-batting-team" class="success">SWITCH BATTING TEAM</button>
+                    <button id="start-second-innings" class="success">START SECOND INNINGS</button>
+                </div>
+                <!-- New block: Bowler tools moved below INNINGS -->
+                <div class="grid-item bowler-tools">
+                    <h2>TOOLS</h2>
+                    <div class="button-group">
+                        <button id="change-bowler-mid" class="warning">Change Bowler (Mid-Over)</button>
+                        <button id="correct-bowler-btn" class="warning">Correct Bowler (This Over)</button>
+                        <button id="retire-batter-btn" class="warning">Retire Batter</button>
+                    </div>
+                </div>
+                <div class="grid-item wickets-controls">
+                    <h2>WICKETS</h2>
+                    <div class="button-group">
+                        <button id="wickets-minus">-1 WICKET</button>
+                        <button id="wickets-plus">+1 WICKET</button>
+                    </div>
+                    <div class="button-group">
+                        <button id="run-out-minus">-1 RUN OUT</button>
+                        <button id="run-out-plus">+1 RUN OUT</button>
+                    </div>
+                </div>
+                <div class="grid-item over-controls">
+                    <h2>OVER</h2>
+                    <div class="button-group">
+                        <button id="over-minus">-1 OVER</button>
+                        <button id="over-plus">+1 OVER</button>
+                    </div>
+                </div>
+                <div class="grid-item balls-controls">
+                    <h2>BALLS</h2>
+                    <p>BALLS: <span id="balls-count">3</span></p>
+                    <p>LEGAL BALLS: <span id="legal-balls-count">2</span></p>
+                    <p id="last-ball-info">LB - SIX - 2 WD</p>
+                </div>
+                <div class="grid-item batters-bowler-controls">
+                    <h2>BATTERS AND BOWLER</h2>
+                    <div class="player-selection">
+                        <label for="batter1">Batter 1</label>
+                        <select id="batter1" name="batter1">
+                            <option value="0">#0, Jane S.</option>
+                        </select>
+                        <label for="batter2">Batter 2</label>
+                        <select id="batter2" name="batter2">
+                            <option value="0">#0, Mark F.</option>
+                        </select>
+                        <button id="switch-batters">SWITCH BATTERS</button>
+                    </div>
+                    <div class="player-selection">
+                        <label for="bowler">Choose Bowler</label>
+                        <select id="bowler" name="bowler">
+                            <option value="0">#0, Mr. Cricket</option>
+                        </select>
+                        <button id="set-players">SET PLAYERS</button>
+                    </div>
+                </div>
+                <div class="grid-item names-controls">
+                    <h2>NAMES</h2>
+                    <div class="player-selection">
+                        <label for="batsman-a-name-input">Batsman A Name</label>
+                        <input id="batsman-a-name-input" type="text" placeholder="Enter name" />
+                        <button id="set-batsman-a-name">SET A NAME</button>
+                    </div>
+                    <div class="player-selection">
+                        <label for="batsman-b-name-input">Batsman B Name</label>
+                        <input id="batsman-b-name-input" type="text" placeholder="Enter name" />
+                        <button id="set-batsman-b-name">SET B NAME</button>
+                    </div>
+                </div>
+                <div class="grid-item stats">
+                    <h2>STATS</h2>
+                    <p>RUNS AWAY: <span id="runs-away">25</span></p>
+                    <p>RUNS HOME: <span id="runs-home">17</span></p>
+                    <p>OVER: <span id="over-display">3.2</span></p>
+                </div>
+                <!-- Pending ball panel merged into BALL ENTRY for streamlined UX -->
+            </div>
+        </main>
+    </div>
+    <script src="remote-simple.js"></script>
+</body>
+</html>

@@ -1,0 +1,443 @@
+body {
+    font-family: Arial, sans-serif;
+    background-color: #7a1f3d; /* Paul Roos maroon */
+    color: #fff;
+    margin: 0;
+    padding: 20px;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.prg-header .brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
+#prg-crest {
+    height: 48px;
+    width: auto;
+}
+/* Single mode: header remains simple */
+
+h1 {
+    font-size: 2em;
+    color: #d4aa00; /* Paul Roos gold */
+}
+
+.grid-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.grid-item {
+    background-color: #fff8e1; /* light gold tint */
+    color: #3b0f1e; /* deep maroon text */
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid #d4b400; /* gold border */
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+/* Setup card styling (Paul Roos theme) */
+.setup-card {
+    background: #fff8e1;
+    color: #3b0f1e;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 20px;
+    border: 1px solid #d4b400;
+}
+.setup-card h2 {
+    color: #7a1f3d;
+    border-bottom: 1px solid #d4b400;
+    margin-top: 0;
+    padding-bottom: 8px;
+}
+.setup-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 12px;
+}
+.setup-field label { display: block; margin-bottom: 6px; }
+.setup-field input[type="text"],
+.setup-field input[type="number"] {
+    width: 100%;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #d4b400;
+    background: #fffdf2;
+    color: #3b0f1e;
+}
+.radio-row { display: flex; gap: 16px; }
+.radio-row label { display: flex; align-items: center; gap: 8px; }
+.setup-actions { display: flex; gap: 12px; justify-content: flex-end; }
+
+.success { background-color: #0b2d5b; /* Paul Roos Navy */ color: #fff; }
+.success:hover { background-color: #092447; }
+button.success { border: 2px solid #b68f00; }
+
+/* Summary bar and over chips */
+.summary-card {
+    background: #fff8e1;
+    color: #3b0f1e;
+    border: 1px solid #d4b400;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+}
+.summary-row { display: flex; justify-content: space-between; align-items: center; }
+.summary-title { font-weight: 700; }
+.summary-values span { font-weight: 700; }
+.summary-values span { color: #b68f00; }
+.over-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.over-label { opacity: 0.8; }
+.over-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip-ball {
+    background: #7a1f3d; /* maroon */
+    color: #fff;
+    border-radius: 16px;
+    padding: 6px 10px;
+    font-weight: 600;
+    min-width: 28px;
+    text-align: center;
+}
+.chip-ball.run { background: #d4aa00; color: #000; }
+.chip-ball.boundary { background: #1abc9c; }
+.chip-ball.dot { background: #3c3c3c; }
+.chip-ball.wicket { background: #7a1f3d; }
+.chip-ball.wide { background: #8e44ad; }
+.chip-ball.no-ball { background: #e67e22; }
+.chip-ball.byes { background: #566b91; }
+.chip-ball.leg-byes { background: #5b7aa0; }
+
+/* Single Mode: show core panels; also expose Innings controls */
+.grid-container .grid-item { display: none; }
+.grid-container .grid-item.pending-ball-deliveries { display: block; }
+.summary-card { display: block; }
+.players-card { display: block; }
+.grid-container .grid-item.innings-controls { display: block; }
+/* Show Bowler Tools block below Innings */
+.grid-container .grid-item.bowler-tools { display: block; }
+/* Slight spacing tweak to distinguish the new block */
+.grid-item.bowler-tools { margin-top: -8px; }
+/* Make INNINGS and TOOLS panels equal height visually */
+.grid-item.innings-controls,
+.grid-item.bowler-tools {
+    min-height: 280px;
+}
+/* Make Ball Entry span full width to eliminate adjacent empty space */
+.grid-container .grid-item.pending-ball-deliveries { grid-column: 1 / -1; }
+main { max-width: 640px; margin: 0 auto; }
+.pending-ball-deliveries { background: #fff8e1; color: #3b0f1e; border: 1px solid #d4b400; border-radius: 8px; }
+.runs-pad { grid-template-columns: repeat(3, 1fr); }
+.runs-pad .pad { background: #ffffff; color: #1b5e20; border: 1px solid #c8e6c9; }
+.action-bar { grid-template-columns: 1fr 1fr; }
+.action-bar .wide { grid-column: span 2; }
+
+h2 {
+    font-size: 1.2em;
+    color: #7a1f3d;
+    margin-top: 0;
+    border-bottom: 1px solid #d4b400;
+    padding-bottom: 10px;
+    margin-bottom: 15px;
+}
+
+button {
+    background-color: #d4aa00; /* gold */
+    color: #000;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 1em;
+    transition: background-color 0.3s;
+    width: 100%;
+    margin-bottom: 10px;
+}
+
+button:hover {
+    background-color: #b68f00;
+}
+
+.button-group {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.button-group button {
+    flex: 1;
+}
+
+.player-selection {
+    margin-bottom: 15px;
+}
+
+/* Players panel */
+.players-card {
+    background: #fff8e1;
+    color: #3b0f1e;
+    border: 1px solid #d4b400;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+}
+.players-header h2 {
+    color: #7a1f3d;
+    border: none;
+    margin: 0 0 8px 0;
+    padding: 0;
+}
+.players-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+.player-field label { font-weight: 600; display: block; margin-bottom: 6px; }
+.player-field input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #d4b400;
+    border-radius: 6px;
+    background: #ffffff;
+}
+.players-actions { margin-top: 10px; display: flex; gap: 10px; }
+
+/* Stack the Tools block buttons vertically */
+.bowler-tools .button-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.bowler-tools .button-group button {
+    flex: none;
+    width: 100%;
+}
+
+/* Batting table */
+.batting-table { margin-top: 10px; border-top: 1px solid #c8e6c9; padding-top: 8px; }
+.bat-row { display:flex; justify-content:space-between; align-items:center; padding:6px 8px; border-radius:6px; }
+.bat-row + .bat-row { margin-top:4px; }
+.bat-name { font-weight:600; }
+.bat-stats { font-variant-numeric: tabular-nums; color:#b68f00; font-weight:600; }
+.bat-row.strike .bat-name::after { content:" *"; color:#1b5e20; font-weight:700; }
+
+/* Roster modals */
+#select-batsman-roster, #nb-roster-select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #d4b400;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #000;
+    margin-bottom: 8px;
+}
+
+#manage-roster-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+#manage-roster-grid label { font-weight: 600; }
+#manage-roster-grid input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #c8e6c9;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #000;
+}
+
+.player-selection label {
+    display: block;
+    margin-bottom: 5px;
+}
+
+.player-selection select {
+    width: 100%;
+    padding: 8px;
+    border-radius: 5px;
+    border: 1px solid #d4b400;
+    background-color: #fffdf2;
+    color: #3b0f1e;
+    margin-bottom: 10px;
+}
+
+p {
+    margin: 0 0 10px;
+}
+
+.stats p {
+    font-size: 1.1em;
+}
+
+.stats span {
+    font-weight: bold;
+    color: #b68f00;
+}
+
+/* Balls counters in BALLS panel */
+#balls-count, #legal-balls-count { color: #b68f00; font-weight: 700; }
+
+#last-ball-info {
+    font-style: italic;
+    color: #aaa;
+}
+
+/* Wicket type selector and toggle styling for clarity */
+select#wicket-type {
+    padding: 8px;
+    background-color: #fffdf2;
+    color: #3b0f1e;
+    border: 1px solid #d4b400;
+    border-radius: 5px;
+    margin-right: 10px;
+}
+
+button#wicket-toggle {
+    background-color: #7a1f3d; /* maroon */
+    color: #fff;
+}
+
+/* Stumps/CricClubs style keypad */
+.runs-pad {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.pad {
+    border-radius: 50px;
+    padding: 14px 0;
+    font-size: 1.2em;
+    font-weight: bold;
+    background-color: #b68f00; /* deeper gold background */
+    color: #000; /* black numbers */
+    border: 2px solid #b68f00; /* subtle gold edge */
+}
+
+.pad.primary { background-color: #b68f00; color: #000; }
+.pad.accent { background-color: #b68f00; color: #000; }
+
+.extras-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.chip {
+    flex: 1;
+    border-radius: 20px;
+    padding: 10px 12px;
+    font-weight: 600;
+    background-color: #7a1f3d;
+    color: #fff;
+}
+
+.chip.muted { background-color: #555; color: #ddd; }
+.chip.success { background-color: #0b2d5b; color: #fff; }
+
+.on-strike {
+    outline: 2px solid #d4aa00;
+}
+
+.wicket-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 10px 0 20px;
+}
+
+.danger { background-color: #7a1f3d; }
+
+.action-bar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr) 1fr;
+    gap: 10px;
+}
+
+.secondary { background-color: #666; }
+.muted { background-color: #444; color: #ddd; }
+.primary { background-color: #d4aa00; color: #000; }
+.wide { grid-column: span 2; }
+
+.extras-toggle {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin: 10px 0 20px;
+}
+
+.extras-toggle label {
+    background: #fff8e1;
+    color: #3b0f1e;
+    border: 1px solid #d4b400;
+    padding: 10px 12px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.extras-toggle input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+}
+
+/* Advanced Settings Modal */
+.modal.hidden { display: none; }
+.modal {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+.modal-content {
+    background: #3b0f1e; /* deep maroon */
+    color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+    max-width: 520px;
+    width: 100%;
+    padding: 16px;
+}
+.modal-content h3 { margin-top: 0; }
+.modal-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 12px 0 8px;
+}
+.modal-grid label { align-self: end; font-size: 14px; color: #cbd5e1; }
+.modal-grid input { width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #d4b400; background: #fffdf2; color: #3b0f1e; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+/* Toast styles */
+.toast {
+  position: sticky;
+  top: 8px;
+  margin: 0 8px 8px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: #2b8a3e;
+  color: #fff;
+  font-weight: 600;
+  display: none;
+}
+.toast.show { display: inline-block; }
+.hidden { display: none !important; }
